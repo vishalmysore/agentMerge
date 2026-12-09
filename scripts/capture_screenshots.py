@@ -15,7 +15,8 @@ args = sys.argv[1:]
 opt = lambda k, d=None: args[args.index(k) + 1] if k in args else d
 BASE = opt("--base", "http://localhost:5197/")
 CHROME = opt("--chrome", "C:/Program Files/Google/Chrome/Application/chrome.exe")
-LIVE = "--live" in args
+LIVE = "--live" in args or "--live-only" in args
+LIVE_ONLY = "--live-only" in args
 OUT = ROOT / "docs" / "images"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -47,6 +48,10 @@ def land(page, agent, status=None):
     return loc.first
 
 
+def fm(page, land_loc, path):
+    return land_loc.locator(".fm").filter(has=page.locator(".fm-path code", has_text=path)).first
+
+
 def top(page, loc):
     page.evaluate("(y) => window.scrollTo(0, y)", loc.evaluate("(e) => e.getBoundingClientRect().top + scrollY - 10"))
     time.sleep(0.3)
@@ -60,40 +65,43 @@ with sync_playwright() as p:
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     page.on("pageerror", lambda e: print("PAGE ERROR:", e, flush=True))
 
-    run_sprint(page, "features")
-    page.evaluate("window.scrollTo(0, 0)"); time.sleep(0.3)
-    shot(page, "01-overview")
-    cy = land(page, "Cy")
-    shot(page, "02-features-rebase", loc=cy.locator(".hunk").nth(1))
-    shot(page, "03-features-changelog", loc=cy.locator(".hunk").first)
+    if LIVE_ONLY:
+        page.goto(BASE + "index.html#own"); page.wait_for_selector("#ownGo")
+    else:
+      run_sprint(page, "features")
+      page.evaluate("window.scrollTo(0, 0)"); time.sleep(0.3)
+      shot(page, "01-overview")
+      cy = land(page, "Cy")
+      shot(page, "02-features-rebase", loc=cy.locator(".hunk").nth(1))
+      shot(page, "03-features-changelog", loc=cy.locator(".hunk").first)
 
-    run_sprint(page, "taxrate", autopilot=False)
-    page.wait_for_selector(".person-card:not(.done)", timeout=60000)
-    time.sleep(0.8)
-    shot(page, "04-taxrate-your-call", loc=land(page, "Bo"))
-    page.click(".person-card .apply")
-    page.wait_for_selector(".done-box", timeout=60000)
+      run_sprint(page, "taxrate", autopilot=False)
+      page.wait_for_selector(".person-card:not(.done)", timeout=60000)
+      time.sleep(0.8)
+      shot(page, "04-taxrate-your-call", loc=land(page, "Bo"))
+      page.click(".person-card .apply")
+      page.wait_for_selector(".done-box", timeout=60000)
 
-    run_sprint(page, "dupe")
-    shot(page, "05-dupe-keep-main", loc=land(page, "Bo").locator(".hunk").filter(has_text="TAX_RATE").first if False else land(page, "Bo").locator(".fm", has_text="src/pricing.js").first)
+      run_sprint(page, "dupe")
+      shot(page, "05-dupe-keep-main", loc=fm(page, land(page, "Bo"), "src/pricing.js"))
 
-    run_sprint(page, "broken")
-    shot(page, "06-broken-rollback", loc=land(page, "Bo"))
-    top(page, page.locator("#tab-sprint .grid"))
-    shot(page, "07-broken-overview")
+      run_sprint(page, "broken")
+      shot(page, "06-broken-rollback", loc=land(page, "Bo"))
+      top(page, page.locator("#tab-sprint .grid"))
+      shot(page, "07-broken-overview")
 
-    run_sprint(page, "config")
-    shot(page, "08-config-json", loc=land(page, "Cy", "wait").locator(".fm", has_text="config.json").first)
-    shot(page, "09-repo-panel", selector=".col.repo")
+      run_sprint(page, "config")
+      shot(page, "08-config-json", loc=fm(page, land(page, "Cy", "wait"), "config.json"))
+      shot(page, "09-repo-panel", selector=".col.repo")
 
-    page.click(".tabs button[data-tab=eval]"); time.sleep(0.5)
-    shot(page, "10-evaluate")
-    page.select_option("#evalShow", "wrong"); time.sleep(0.3)
-    shot(page, "11-evaluate-misses", selector="#evalTable")
-    page.select_option("#evalShow", "all")
+      page.click(".tabs button[data-tab=eval]"); time.sleep(0.5)
+      shot(page, "10-evaluate")
+      page.select_option("#evalShow", "wrong"); time.sleep(0.3)
+      shot(page, "11-evaluate-misses", selector="#evalTable")
+      page.select_option("#evalShow", "all")
 
-    page.click(".tabs button[data-tab=own]"); page.click("#ownGo"); time.sleep(0.6)
-    shot(page, "12-own-recorded", selector="#tab-own")
+      page.click(".tabs button[data-tab=own]"); page.click("#ownGo"); time.sleep(0.6)
+      shot(page, "12-own-recorded", selector="#tab-own")
 
     if LIVE:
         page.click("#loadModel")
@@ -109,7 +117,16 @@ with sync_playwright() as p:
         page.wait_for_selector("#ownOut .badge.live", timeout=120000)
         time.sleep(0.4)
         shot(page, "13-own-live", selector="#tab-own")
+        # no page.goto from here on: a reload would drop the loaded model
         page.click(".tabs button[data-tab=sprint]")
-        run_sprint(page, "features")
+        page.click("#sprints button[data-i='0']")
+        page.check("#autopilot")
+        page.click("#run")
+        page.wait_for_selector(".done-box", timeout=300000); time.sleep(0.8)
         shot(page, "14-features-live", loc=land(page, "Cy").locator(".hunk").first)
+        page.click(".tabs button[data-tab=eval]")
+        page.click("#evalLive")
+        page.wait_for_selector("#evalSummary .badge.live", timeout=900000); time.sleep(0.5)
+        print("live eval:", page.inner_text("#evalSummary").replace("\n", " | "), flush=True)
+        shot(page, "15-evaluate-live", selector="#evalSummary")
     ctx.close()

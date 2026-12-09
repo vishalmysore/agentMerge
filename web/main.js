@@ -86,7 +86,7 @@ function agentState(name, s, text) {
 
 // ---------- drawing a merge ----------
 const ACTION_TEXT = { ...ACTIONS, keep_agent: "Keep the agent's version", custom: "Edited by hand" };
-const BY_TEXT = { rules: "rules", laya: "Laya", gate: "gate", "rules+laya": "rules + Laya", person: "a person" };
+const PERSON_TEXT = { keep_main: "Keep main's version", keep_agent: "Keep the agent's version", keep_both: "Keep both (main's lines first)", custom: "Edit" };
 
 function sideHtml(title, sub, lines, cls) {
   return `<div class="side ${cls}"><div class="side-h">${title}${sub ? `<small>${esc(sub)}</small>` : ""}</div><pre>${lines.length ? lines.map((l) => esc(l) || " ").join("\n") : '<span class="muted">(nothing)</span>'}</pre></div>`;
@@ -163,7 +163,7 @@ function personCard(rec, el) {
     ${todo.map((d, i) => `<div class="choice" data-id="${d.hunk.id}">
       <div><code>${esc(d.hunk.path)}</code> hunk ${i + 1}</div>
       <div class="opts">
-        ${["keep_main", "keep_agent", "keep_both", "custom"].map((a) => `<label><input type="radio" name="c-${rec.round}-${d.hunk.id}" value="${a}" ${a === (rec.status === "escalated" ? "keep_main" : "custom") ? "checked" : ""}> ${a === "custom" ? "Edit" : ACTION_TEXT[a]}</label>`).join("")}
+        ${["keep_main", "keep_agent", "keep_both", "custom"].map((a) => `<label><input type="radio" name="c-${rec.round}-${d.hunk.id}" value="${a}" ${a === (rec.status === "escalated" ? "keep_main" : "custom") ? "checked" : ""}> ${PERSON_TEXT[a]}</label>`).join("")}
       </div>
       <textarea rows="${Math.max(3, d.hunk.main.length + d.hunk.agent.length)}">${esc(d.hunk.path.endsWith(".json") ? fixJsonCommas(d.hunk) : resolveLines(d.hunk, "keep_both").join("\n"))}</textarea>
     </div>`).join("")}
