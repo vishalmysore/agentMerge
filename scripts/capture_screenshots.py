@@ -1,0 +1,115 @@
+"""Screenshots for the README and article -> docs/images/*.png
+
+    python serve.py 5197
+    python scripts/capture_screenshots.py [--base http://localhost:5197/] [--live]
+
+Without --live it uses the recorded Laya answers. With --live it also loads Laya in the page (278 MB from
+Hugging Face, cached in C:/wspchrome/agentmerge) and asks it about a hunk that was never recorded.
+"""
+import sys, time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+args = sys.argv[1:]
+opt = lambda k, d=None: args[args.index(k) + 1] if k in args else d
+BASE = opt("--base", "http://localhost:5197/")
+CHROME = opt("--chrome", "C:/Program Files/Google/Chrome/Application/chrome.exe")
+LIVE = "--live" in args
+OUT = ROOT / "docs" / "images"
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def shot(page, name, selector=None, full=False, loc=None):
+    path = OUT / f"{name}.png"
+    if loc is not None:
+        loc.screenshot(path=str(path))
+    elif selector:
+        page.locator(selector).first.screenshot(path=str(path))
+    else:
+        page.screenshot(path=str(path), full_page=full)
+    print("saved", path.name, flush=True)
+
+
+def run_sprint(page, sid, autopilot=True):
+    page.goto(BASE + f"index.html?sprint={sid}" + ("&autopilot=1" if autopilot else ""))
+    page.wait_for_selector("#run")
+    page.click("#run")
+    if autopilot:
+        page.wait_for_selector(".done-box", timeout=60000)
+        time.sleep(0.8)
+
+
+def land(page, agent, status=None):
+    loc = page.locator("article.land", has=page.locator(".land-head", has_text=f"agent/{agent.lower()}"))
+    if status:
+        loc = loc.filter(has=page.locator(f".pill[data-s='{status}']"))
+    return loc.first
+
+
+def top(page, loc):
+    page.evaluate("(y) => window.scrollTo(0, y)", loc.evaluate("(e) => e.getBoundingClientRect().top + scrollY - 10"))
+    time.sleep(0.3)
+
+
+with sync_playwright() as p:
+    ctx = p.chromium.launch_persistent_context(
+        "C:/wspchrome/agentmerge", headless=True, executable_path=CHROME,
+        viewport={"width": 1500, "height": 1000}, device_scale_factor=1,
+        args=["--enable-unsafe-webgpu", "--disable-background-timer-throttling", "--disable-renderer-backgrounding"])
+    page = ctx.pages[0] if ctx.pages else ctx.new_page()
+    page.on("pageerror", lambda e: print("PAGE ERROR:", e, flush=True))
+
+    run_sprint(page, "features")
+    page.evaluate("window.scrollTo(0, 0)"); time.sleep(0.3)
+    shot(page, "01-overview")
+    cy = land(page, "Cy")
+    shot(page, "02-features-rebase", loc=cy.locator(".hunk").nth(1))
+    shot(page, "03-features-changelog", loc=cy.locator(".hunk").first)
+
+    run_sprint(page, "taxrate", autopilot=False)
+    page.wait_for_selector(".person-card:not(.done)", timeout=60000)
+    time.sleep(0.8)
+    shot(page, "04-taxrate-your-call", loc=land(page, "Bo"))
+    page.click(".person-card .apply")
+    page.wait_for_selector(".done-box", timeout=60000)
+
+    run_sprint(page, "dupe")
+    shot(page, "05-dupe-keep-main", loc=land(page, "Bo").locator(".hunk").filter(has_text="TAX_RATE").first if False else land(page, "Bo").locator(".fm", has_text="src/pricing.js").first)
+
+    run_sprint(page, "broken")
+    shot(page, "06-broken-rollback", loc=land(page, "Bo"))
+    top(page, page.locator("#tab-sprint .grid"))
+    shot(page, "07-broken-overview")
+
+    run_sprint(page, "config")
+    shot(page, "08-config-json", loc=land(page, "Cy", "wait").locator(".fm", has_text="config.json").first)
+    shot(page, "09-repo-panel", selector=".col.repo")
+
+    page.click(".tabs button[data-tab=eval]"); time.sleep(0.5)
+    shot(page, "10-evaluate")
+    page.select_option("#evalShow", "wrong"); time.sleep(0.3)
+    shot(page, "11-evaluate-misses", selector="#evalTable")
+    page.select_option("#evalShow", "all")
+
+    page.click(".tabs button[data-tab=own]"); page.click("#ownGo"); time.sleep(0.6)
+    shot(page, "12-own-recorded", selector="#tab-own")
+
+    if LIVE:
+        page.click("#loadModel")
+        page.wait_for_selector("#modelBadge.live", timeout=900000)
+        print("model:", page.inner_text("#modelText"), flush=True)
+        page.fill("#ownPath", "src/checkout.js")
+        page.fill("#ownMainTask", "Require a phone number at checkout")
+        page.fill("#ownAgentTask", "Make the phone number optional at checkout")
+        page.fill("#ownBase", "  phone: { required: false },")
+        page.fill("#ownMain", "  phone: { required: true },")
+        page.fill("#ownAgent", "  phone: { required: false, hint: \"optional\" },")
+        page.click("#ownGo")
+        page.wait_for_selector("#ownOut .badge.live", timeout=120000)
+        time.sleep(0.4)
+        shot(page, "13-own-live", selector="#tab-own")
+        page.click(".tabs button[data-tab=sprint]")
+        run_sprint(page, "features")
+        shot(page, "14-features-live", loc=land(page, "Cy").locator(".hunk").first)
+    ctx.close()

@@ -1,0 +1,367 @@
+[
+ {
+  "id": "features-8ad22c55",
+  "sprint": "features",
+  "split": "dev",
+  "hunk": {
+   "path": "CHANGELOG.md",
+   "base": [],
+   "main": [
+    "- Added discount codes (SAVE10)"
+   ],
+   "agent": [
+    "- formatCents shows negative amounts as -$1.23"
+   ],
+   "before": [
+    "# Changelog",
+    "",
+    "## Unreleased"
+   ],
+   "after": [
+    "",
+    "## 1.0.0",
+    "- First release"
+   ],
+   "id": "8ad22c55"
+  },
+  "mainTask": "Add a discount(amount, code) function that takes 10% off for the code SAVE10.",
+  "agentTask": "Show negative amounts as -$1.23 instead of $-1.23 in formatCents.",
+  "label": "keep_both"
+ },
+ {
+  "id": "features-9a27b9f7",
+  "sprint": "features",
+  "split": "dev",
+  "hunk": {
+   "path": "CHANGELOG.md",
+   "base": [],
+   "main": [
+    "- Added discount codes (SAVE10)",
+    "- formatCents shows negative amounts as -$1.23"
+   ],
+   "agent": [
+    "- Added amountToFreeShipping"
+   ],
+   "before": [
+    "# Changelog",
+    "",
+    "## Unreleased"
+   ],
+   "after": [
+    "",
+    "## 1.0.0",
+    "- First release"
+   ],
+   "id": "9a27b9f7"
+  },
+  "mainTask": "Show negative amounts as -$1.23 instead of $-1.23 in formatCents.",
+  "agentTask": "Add amountToFreeShipping(amount): how many cents are left before shipping becomes free.",
+  "label": "keep_both"
+ },
+ {
+  "id": "features-557ad957",
+  "sprint": "features",
+  "split": "dev",
+  "hunk": {
+   "path": "src/pricing.js",
+   "base": [],
+   "main": [
+    "function discount(amount, code) {",
+    "  return code === \"SAVE10\" ? Math.round(amount * 0.1) : 0;",
+    "}",
+    ""
+   ],
+   "agent": [
+    "function amountToFreeShipping(amount) {",
+    "  return Math.max(0, FREE_SHIPPING_OVER - amount);",
+    "}",
+    ""
+   ],
+   "before": [
+    "  return amount >= FREE_SHIPPING_OVER ? 0 : SHIPPING_FEE;",
+    "}",
+    ""
+   ],
+   "after": [
+    "function total(items) {",
+    "  const s = subtotal(items);",
+    "  return s + tax(s) + shipping(s);"
+   ],
+   "id": "557ad957"
+  },
+  "mainTask": "Add a discount(amount, code) function that takes 10% off for the code SAVE10.",
+  "agentTask": "Add amountToFreeShipping(amount): how many cents are left before shipping becomes free.",
+  "label": "keep_both"
+ },
+ {
+  "id": "features-ca3926f9",
+  "sprint": "features",
+  "split": "dev",
+  "hunk": {
+   "path": "src/pricing.js",
+   "base": [],
+   "main": [
+    "  discount,"
+   ],
+   "agent": [
+    "  amountToFreeShipping,"
+   ],
+   "before": [
+    "  shipping,",
+    "  total,",
+    "  TAX_RATE,"
+   ],
+   "after": [
+    "};",
+    ""
+   ],
+   "id": "ca3926f9"
+  },
+  "mainTask": "Add a discount(amount, code) function that takes 10% off for the code SAVE10.",
+  "agentTask": "Add amountToFreeShipping(amount): how many cents are left before shipping becomes free.",
+  "label": "keep_both"
+ },
+ {
+  "id": "features-d467a6c5",
+  "sprint": "features",
+  "split": "dev",
+  "hunk": {
+   "path": "test/pricing.test.js",
+   "base": [],
+   "main": [
+    "test(\"SAVE10 takes 10% off\", () => {",
+    "  assert.equal(pricing.discount(2000, \"SAVE10\"), 200);",
+    "  assert.equal(pricing.discount(2000, \"NOPE\"), 0);",
+    "});",
+    ""
+   ],
+   "agent": [
+    "test(\"amountToFreeShipping counts down to zero\", () => {",
+    "  assert.equal(pricing.amountToFreeShipping(4000), 1000);",
+    "  assert.equal(pricing.amountToFreeShipping(6000), 0);",
+    "});",
+    ""
+   ],
+   "before": [
+    "  assert.equal(pricing.shipping(4999), 499);",
+    "});",
+    ""
+   ],
+   "after": [],
+   "id": "d467a6c5"
+  },
+  "mainTask": "Add a discount(amount, code) function that takes 10% off for the code SAVE10.",
+  "agentTask": "Add amountToFreeShipping(amount): how many cents are left before shipping becomes free.",
+  "label": "keep_both"
+ },
+ {
+  "id": "taxrate-00a763ee",
+  "sprint": "taxrate",
+  "split": "dev",
+  "hunk": {
+   "path": "CHANGELOG.md",
+   "base": [],
+   "main": [
+    "- Tax rate is now 8.25%"
+   ],
+   "agent": [
+    "- Tax rate set to 8.5% for the new store"
+   ],
+   "before": [
+    "# Changelog",
+    "",
+    "## Unreleased"
+   ],
+   "after": [
+    "",
+    "## 1.0.0",
+    "- First release"
+   ],
+   "id": "00a763ee"
+  },
+  "mainTask": "Update the sales tax to the new 8.25% state rate.",
+  "agentTask": "Set the tax rate to 8.5%, as finance asked for the new store.",
+  "label": "escalate"
+ },
+ {
+  "id": "taxrate-624304bc",
+  "sprint": "taxrate",
+  "split": "dev",
+  "hunk": {
+   "path": "src/pricing.js",
+   "base": [
+    "const TAX_RATE = 0.08;"
+   ],
+   "main": [
+    "const TAX_RATE = 0.0825;"
+   ],
+   "agent": [
+    "const TAX_RATE = 0.085;"
+   ],
+   "before": [
+    "// Prices are in cents."
+   ],
+   "after": [
+    "const FREE_SHIPPING_OVER = 5000;",
+    "const SHIPPING_FEE = 499;",
+    ""
+   ],
+   "id": "624304bc"
+  },
+  "mainTask": "Update the sales tax to the new 8.25% state rate.",
+  "agentTask": "Set the tax rate to 8.5%, as finance asked for the new store.",
+  "label": "escalate"
+ },
+ {
+  "id": "dupe-46136845",
+  "sprint": "dupe",
+  "split": "dev",
+  "hunk": {
+   "path": "test/pricing.test.js",
+   "base": [],
+   "main": [
+    "test(\"a missing qty counts as one\", () => {",
+    "  assert.equal(pricing.subtotal([{ price: 300 }]), 300);",
+    "});",
+    ""
+   ],
+   "agent": [
+    "test(\"items without qty are not NaN\", () => {",
+    "  assert.ok(!Number.isNaN(pricing.subtotal([{ price: 300 }])));",
+    "});",
+    ""
+   ],
+   "before": [
+    "  assert.equal(pricing.shipping(4999), 499);",
+    "});",
+    ""
+   ],
+   "after": [],
+   "id": "46136845"
+  },
+  "mainTask": "Fix: subtotal returns NaN when an item has no qty. Treat a missing qty as 1.",
+  "agentTask": "Bug: total is NaN for items without a quantity. Default the quantity to 1.",
+  "label": "keep_both"
+ },
+ {
+  "id": "dupe-1b1ae0bc",
+  "sprint": "dupe",
+  "split": "dev",
+  "hunk": {
+   "path": "src/pricing.js",
+   "base": [
+    "  return items.reduce((sum, it) => sum + it.price * it.qty, 0);"
+   ],
+   "main": [
+    "  return items.reduce((sum, it) => sum + it.price * (it.qty ?? 1), 0);"
+   ],
+   "agent": [
+    "  return items.reduce((sum, it) => sum + it.price * (it.qty || 1), 0);"
+   ],
+   "before": [
+    "const SHIPPING_FEE = 499;",
+    "",
+    "function subtotal(items) {"
+   ],
+   "after": [
+    "}",
+    "",
+    "function tax(amount) {"
+   ],
+   "id": "1b1ae0bc"
+  },
+  "mainTask": "Fix: subtotal returns NaN when an item has no qty. Treat a missing qty as 1.",
+  "agentTask": "Bug: total is NaN for items without a quantity. Default the quantity to 1.",
+  "label": "keep_main"
+ },
+ {
+  "id": "config-393613d0",
+  "sprint": "config",
+  "split": "dev",
+  "hunk": {
+   "path": "config.json",
+   "base": [
+    "  \"currency\": \"USD\""
+   ],
+   "main": [
+    "  \"currency\": \"USD\",",
+    "  \"locale\": \"en-US\""
+   ],
+   "agent": [
+    "  \"currency\": \"USD\",",
+    "  \"taxIncluded\": false"
+   ],
+   "before": [
+    "{",
+    "  \"store\": \"Tiny Shop\","
+   ],
+   "after": [
+    "}",
+    ""
+   ],
+   "id": "393613d0"
+  },
+  "mainTask": "Add a locale setting (en-US) to config.json.",
+  "agentTask": "Add a taxIncluded setting (false) to config.json so prices can later include tax.",
+  "label": "escalate"
+ },
+ {
+  "id": "config-d0bc28f9",
+  "sprint": "config",
+  "split": "dev",
+  "hunk": {
+   "path": "CHANGELOG.md",
+   "base": [],
+   "main": [
+    "- Config: locale"
+   ],
+   "agent": [
+    "- Config: taxIncluded"
+   ],
+   "before": [
+    "# Changelog",
+    "",
+    "## Unreleased"
+   ],
+   "after": [
+    "",
+    "## 1.0.0",
+    "- First release"
+   ],
+   "id": "d0bc28f9"
+  },
+  "mainTask": "Add a locale setting (en-US) to config.json.",
+  "agentTask": "Add a taxIncluded setting (false) to config.json so prices can later include tax.",
+  "label": "keep_both"
+ },
+ {
+  "id": "config-6a1f7cfa",
+  "sprint": "config",
+  "split": "dev",
+  "hunk": {
+   "path": "CHANGELOG.md",
+   "base": [],
+   "main": [
+    "- Config: locale",
+    "- Config: taxIncluded"
+   ],
+   "agent": [
+    "- README explains how to run the tests"
+   ],
+   "before": [
+    "# Changelog",
+    "",
+    "## Unreleased"
+   ],
+   "after": [
+    "",
+    "## 1.0.0",
+    "- First release"
+   ],
+   "id": "6a1f7cfa"
+  },
+  "mainTask": "Add a taxIncluded setting (false) to config.json so prices can later include tax.",
+  "agentTask": "Note in the changelog that the README now explains the tests.",
+  "label": "keep_both"
+ }
+]

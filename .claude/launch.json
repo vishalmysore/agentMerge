@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "agentmerge", "runtimeExecutable": "python", "runtimeArgs": ["serve.py", "5197"], "port": 5197 }
+  ]
+}

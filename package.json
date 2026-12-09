@@ -1,0 +1,22 @@
+{
+  "name": "agent-merge",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "prepare-site": "node scripts/prepare_site.mjs",
+    "serve": "python serve.py"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "0.2.0",
+    "isomorphic-git": "1.29.0",
+    "@isomorphic-git/lightning-fs": "4.6.0",
+    "node-diff3": "3.1.2",
+    "onnxruntime-web": "1.30.0"
+  },
+  "optionalDependencies": {
+    "onnxruntime-node": "1.23.2"
+  }
+}

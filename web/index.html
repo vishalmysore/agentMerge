@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentMerge: when parallel agents collide in one repo</title>
+<meta name="description" content="Several coding agents work on one git repository in your browser, each on its own branch. When their work collides, rules and the Laya decision model choose: rebase, keep one, or ask a person. The repository's tests have the last word.">
+<link rel="stylesheet" href="styles.css">
+<script src="coi.js"></script>
+<script src="vendor/isomorphic-git.umd.min.js"></script>
+<script src="vendor/lightning-fs.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>agentMerge</h1>
+    <p>Several agents, one repository, one <code>main</code>. When their work collides, who decides?</p>
+  </div>
+  <div class="model" id="model">
+    <div class="model-line"><span class="badge rec" id="modelBadge">recorded</span> <span id="modelText">Laya answers recorded in Node</span></div>
+    <button id="loadModel" class="ghost">Load Laya live (278 MB)</button>
+    <div class="progress hidden" id="modelProgress"><div></div></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="sprint" class="on">Sprint</button>
+  <button data-tab="eval">Evaluate</button>
+  <button data-tab="own">Your own conflict</button>
+  <button data-tab="how">How it works</button>
+</nav>
+
+<main>
+<section id="tab-sprint" class="tab on">
+  <div class="sprints" id="sprints"></div>
+  <div class="grid">
+    <aside class="col agents">
+      <div class="sprint-info" id="sprintInfo"></div>
+      <div class="controls">
+        <button id="run" class="primary">Run sprint</button>
+        <label class="switch"><input type="checkbox" id="autopilot"> Autopilot person</label>
+      </div>
+      <div id="agents"></div>
+    </aside>
+    <section class="col log">
+      <h2>Merge log <span class="muted" id="logNote"></span></h2>
+      <div id="log"><p class="empty">Pick a sprint and press <b>Run sprint</b>. Every commit, merge, decision and test run happens here, in this tab, on a real git repository.</p></div>
+    </section>
+    <aside class="col repo">
+      <h2>main</h2>
+      <div id="graph" class="graph"></div>
+      <div class="filetabs" id="filetabs"></div>
+      <pre class="file" id="file"></pre>
+      <div id="testsNow" class="testsnow"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="tab-eval" class="tab">
+  <div class="eval-head">
+    <div>
+      <h2>How well does each layer decide?</h2>
+      <p class="lead">48 hand-written conflict hunks with the right answer (rebase and keep both, keep one copy, or ask a person), plus the 12 hunks the sprints produce. Thresholds were chosen on the <b>dev</b> split only. The numbers below are computed in this page from the recorded Laya answers; load the model and press <b>Re-ask Laya live</b> to recompute them from scratch.</p>
+    </div>
+    <button id="evalLive" class="ghost" disabled>Re-ask Laya live</button>
+  </div>
+  <div id="evalSummary"></div>
+  <div class="eval-filter">
+    <label>Split <select id="evalSplit"><option value="test">test</option><option value="dev">dev</option><option value="all">all</option></select></label>
+    <label>Show <select id="evalShow"><option value="all">all hunks</option><option value="wrong">gate wrong</option><option value="auto">decided without a person</option></select></label>
+  </div>
+  <div id="evalTable"></div>
+</section>
+
+<section id="tab-own" class="tab">
+  <h2>Decide your own conflict</h2>
+  <p class="lead">Write two edits to the same lines. Rules run instantly. Laya needs the model loaded (button at the top right) unless your hunk is one that was recorded.</p>
+  <div class="own">
+    <div class="own-row">
+      <label>File <input id="ownPath" value="src/limits.js"></label>
+      <label>Task of the change already on main <input id="ownMainTask" value="Allow up to 50 items per order"></label>
+      <label>Task of the agent's change <input id="ownAgentTask" value="Cap orders at 20 items"></label>
+    </div>
+    <div class="own-row three">
+      <label>Original lines (empty if both added lines)<textarea id="ownBase" rows="6">export const MAX_ITEMS = 30;</textarea></label>
+      <label>main's version<textarea id="ownMain" rows="6">export const MAX_ITEMS = 50;</textarea></label>
+      <label>agent's version<textarea id="ownAgent" rows="6">export const MAX_ITEMS = 20;</textarea></label>
+    </div>
+    <div class="controls"><button id="ownGo" class="primary">Decide</button> <span class="muted" id="ownNote"></span></div>
+    <div id="ownOut"></div>
+  </div>
+</section>
+
+<section id="tab-how" class="tab prose">
+  <h2>How it works</h2>
+  <p>Each agent gets its own branch, cut from <code>main</code> when the sprint starts. When an agent finishes, its branch is merged into <code>main</code> <em>as main is at that moment</em>, so an agent that finishes later has to fit its work on top of what already landed. That is where collisions happen.</p>
+  <ol>
+    <li><b>Git.</b> isomorphic-git finds the merge base and the files both sides changed. Lines that only one side touched merge on their own. For each file, our merge driver splits it into regions with diff3; a region both sides changed is a <em>conflict hunk</em>.</li>
+    <li><b>Rules.</b> Structural facts about the hunk: did both sides only add lines? Is it the same code with a different number? Are the two edits nearly the same? Does a line hold a secret? A rule can give a hint; two rules (whitespace-only, secrets) decide outright.</li>
+    <li><b>Laya.</b> The <a href="https://huggingface.co/VishalMysore/layaForWebTrained">Laya typed-decision model</a> (ModernBERT-large, run with ONNX Runtime) reads the hunk and both agents' tasks and answers three yes/no questions: do the edits add unrelated things, make the same change, contradict each other?</li>
+    <li><b>Gate.</b> The hunk is resolved without a person only when a rule and Laya's verdict agree. Otherwise it waits for you: keep main, keep the agent's, keep both, or edit it.</li>
+    <li><b>Tests.</b> After every merge the repository's own tests run on the merged tree, in a Web Worker. If anything fails, <code>main</code> is moved back to where it was and the merge goes to a person. This catches what no hunk-level judge can see, such as a rename on one branch and a new call to the old name on another.</li>
+  </ol>
+  <p><b>What is scripted, what is live.</b> The agents' edits are scripted (find-and-replace on files), so every run is the same and the outcome can be checked. Everything after that is computed in this tab: commits, merge bases, diff3, rules, gate, tests and rollbacks. Laya's answers are replayed from a Node run on the same ONNX files (marked <span class="badge rec">recorded</span>) until you load the model; then every answer is computed live (<span class="badge live">live</span>).</p>
+  <p>Laya runs on your machine; nothing is sent to a server. Source: <a href="https://github.com/vishalmysore/agentMerge">github.com/vishalmysore/agentMerge</a>. Laya is by ConvAI Innovations (Apache-2.0); see <a href="NOTICE.md">NOTICE</a>.</p>
+</section>
+</main>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
