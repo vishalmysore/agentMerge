@@ -168,6 +168,7 @@ export const SPRINTS = [
 export function applyEdits(files, edits) {
   const out = { ...files };
   for (const e of edits) {
+    if (e.create) { out[e.file] = e.text; continue; }
     const text = out[e.file];
     if (text == null) throw new Error(`${e.file}: no such file`);
     const i = text.indexOf(e.find);

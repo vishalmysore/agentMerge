@@ -2,7 +2,7 @@
 
 **Several coding agents work on one git repository, each on its own branch. When their work collides, who decides?**
 
-Live demo: https://vishalmysore.github.io/agentMerge/ · Article: [docs/article.md](docs/article.md)
+Live demo: https://vishalmysore.github.io/agentMerge/ · Articles: [the merge gate](docs/article.md), [MLoop engineering](docs/mloop-article.md)
 
 ![agentMerge running the "Three features at once" sprint](https://raw.githubusercontent.com/vishalmysore/agentMerge/main/docs/images/01-overview.png)
 
@@ -16,11 +16,24 @@ agentMerge runs entirely in your browser tab:
 
 The outcomes are rebase and keep both, keep one copy (the same change made twice), or ask a person.
 
+## MLoop: multi-agent loop engineering
+
+The **MLoop** tab puts loops around the merge gate. Each agent runs an inner loop on its branch (edit, own tests, repair from the failure). A council reviews the change before it queues (lease, secrets, tests). The outer loop on `main` routes integration failures back to the agent that caused them, which replays its work on the new `main` and tries again. Every loop has a budget, and real disagreements always go to a person. Article: [docs/mloop-article.md](docs/mloop-article.md)
+
+| 7 sprints, 18 branches | single loop | MLoop |
+|---|---|---|
+| branches landed | 15 | **18** |
+| times a person was needed | 5 | **2** |
+| secrets / out-of-lease edits that reached main | 1 / 1 | **0 / 0** |
+| test runs | 18 | 42 |
+
+![MLoop lanes](https://raw.githubusercontent.com/vishalmysore/agentMerge/main/docs/images/17-mloop-broken-lanes.png)
+
 ## What is live and what is scripted
 
 | Part | Live in the page | Notes |
 |---|---|---|
-| Agents' edits | scripted | find-and-replace on files, so every run is reproducible |
+| Agents' edits and repairs | scripted | find-and-replace on files; a repair runs only if the real failure text matches its trigger |
 | Commits, branches, merge base, three-way merge | live | isomorphic-git + diff3 merge driver |
 | Rules, gate, rollback | live | `web/decide.js`, `web/engine.js` |
 | Repository tests | live | run on the merged tree in a Web Worker |

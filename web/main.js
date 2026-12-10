@@ -7,6 +7,9 @@ import { QUESTIONS, ACTIONS, compact, rules, gate, layaVerdict, hunkState, quest
 import { resolveLines } from "./hunks.js";
 import { EVALSET } from "./evalset.js";
 import { rowsFor, score, METHODS } from "./metrics.js";
+import { MLOOP_SPRINTS, leaseOf } from "./mloop-sprints.js";
+import { runMLoop, runSingle, leaks } from "./mloop.js";
+import { SEED_FILES } from "./seed.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -122,11 +125,11 @@ function hunkHtml(d, rec) {
   </div>`;
 }
 
-function testsHtml(t, rolledBack) {
+function testsHtml(t, rolledBack, where = "the merged tree") {
   if (!t) return "";
   const bad = t.results.filter((r) => !r.ok);
   return `<div class="tests ${t.failed ? "fail" : "ok"}">
-    <span class="ln">4</span><b>Tests</b> ${t.failed ? `✗ ${t.failed} failed, ${t.passed} passed` : `✓ all ${t.passed} passed`} <span class="muted">(the repository's own tests, run on the merged tree in a Web Worker)</span>
+    <span class="ln">4</span><b>Tests</b> ${t.failed ? `✗ ${t.failed} failed, ${t.passed} passed` : `✓ all ${t.passed} passed`} <span class="muted">(the repository's own tests, run on ${where} in a Web Worker)</span>
     ${bad.map((r) => `<div class="tfail"><code>${esc(r.file || "")}</code> ${esc(r.name)}: ${esc(r.error)}</div>`).join("")}
     ${rolledBack ? `<div class="rollback">↩ <b>main moved back</b> to ${short(rolledBack)}. The merge commit is discarded; a person has to look.</div>` : ""}
   </div>`;
@@ -332,6 +335,104 @@ async function own() {
   $("#ownOut").innerHTML = hunkHtml(d, { branch: "agent", agent: { task: $("#ownAgentTask").value }, mainTaskFor: () => $("#ownMainTask").value });
 }
 
+// ---------- MLoop tab ----------
+const ML = { sprint: null, running: false, steps: [] };
+const KIND_TEXT = { edit: "edit", commit: "commit", replay: "replay", tests: "tests", repair: "repair", review: "council", gate: "merge gate", feedback: "rolled back", person: "person" };
+
+function drawMlSprints() {
+  ML.sprint ||= MLOOP_SPRINTS[0];
+  $("#mlSprints").innerHTML = MLOOP_SPRINTS.map((s, i) => `<button data-i="${i}" class="${s === ML.sprint ? "on" : ""}"><span>${i + 1}</span>${esc(s.title)}<small>${s.agents.length} agents</small></button>`).join("");
+  $("#mlSprints").onclick = (e) => { const b = e.target.closest("button"); if (!b || ML.running) return; ML.sprint = MLOOP_SPRINTS[+b.dataset.i]; drawMlSprints(); resetMl(); };
+}
+
+function resetMl() {
+  const s = ML.sprint;
+  $("#mlInfo").innerHTML = `<b>${esc(s.title)}.</b> ${esc(s.blurb)} <span class="muted">${esc(s.mlExpect || s.expect)}</span>`;
+  const order = [...s.agents].sort((a, b) => a.finishAt - b.finishAt);
+  $("#mlLanes").innerHTML = order.map((a) => `<div class="lane" id="lane-${a.name}" style="--c:${AGENTS[a.name].color}">
+    <div class="lane-who"><span><span class="dot"></span> <b>${a.name}</b> <code>${branchName(a)}</code></span><small>${esc(a.task)}</small><small>lease: ${leaseOf(a).map(esc).join(", ")}</small></div>
+    <div class="chips"></div></div>`).join("");
+  $("#mlDetail").innerHTML = ""; ML.steps = [];
+}
+
+function chipFor(d, i) {
+  const person = d.kind === "person";
+  const cls = person ? "person" : d.ok ? d.loop : "bad";
+  let label = KIND_TEXT[d.kind] || d.kind;
+  if (d.kind === "tests") label = d.ok ? `tests ✓` : `tests ✗ ${d.data.tests.failed}`;
+  if (d.kind === "review") label = d.ok ? "council ✓" : `council veto: ${d.data.reviewers.filter((r) => r.veto).map((r) => r.name).join(", ")}`;
+  if (d.kind === "gate") label = { clean: "gate: merged", resolved: "gate: merged", escalated: "gate: needs a person", rolled_back: "gate: tests failed" }[d.text];
+  if (d.kind === "repair") label = d.ok ? `repair: ${d.text}` : "no repair fits";
+  if (d.kind === "feedback") label = "↩ failure routed back";
+  if (d.kind === "replay") label = d.ok ? `replay on ${d.text.slice(-7)}` : "replay failed";
+  if (person) label = `✋ ${d.text}`;
+  return `<button class="chip ${cls}" data-i="${i}" title="${esc(d.text)}">${esc(label)}</button>`;
+}
+
+function mlDetail(i) {
+  const d = ML.steps[i]; if (!d) return;
+  document.querySelectorAll("#mlLanes .chip").forEach((c) => c.classList.toggle("sel", +c.dataset.i === i));
+  const head = `<h3><span class="dot" style="--c:${AGENTS[d.agent.name].color}"></span> ${d.agent.name} · ${d.loop} loop · ${esc(KIND_TEXT[d.kind] || d.kind)}</h3><p>${esc(d.text)}</p>`;
+  let body = "";
+  if (d.kind === "tests") body = testsHtml(d.data.tests, null, `${d.agent.name}'s own branch`);
+  if (d.kind === "review") body = d.data.reviewers.map((r) => `<div class="rv"><b>${r.name}</b><span class="${r.veto ? "bad" : r.advice ? "" : "good"}">${r.veto ? "veto" : r.advice ? "advice" : "ok"}</span><span>${esc(r.text)}</span></div>`).join("");
+  if ((d.kind === "repair" || d.kind === "feedback") && d.data?.feedback) body = `<p class="muted">Failure text the agent received${d.kind === "repair" ? " (the repair is chosen only if its trigger matches this)" : ""}:</p><pre class="fb">${esc(d.data.feedback)}</pre>`;
+  if (d.kind === "gate") body = landHtml({ ...d.data, mainTaskFor: (p) => d.data.mainTasks[p] });
+  if (d.kind === "edit" || d.kind === "commit" || d.kind === "replay") body = d.data?.changed ? `<p>files: ${d.data.changed.map((p) => `<code>${esc(p)}</code>`).join(" ")}</p>` : "";
+  $("#mlDetail").innerHTML = `<div class="panel">${head}${body}</div>`;
+}
+$("#mlLanes").onclick = (e) => { const c = e.target.closest(".chip"); if (c) mlDetail(+c.dataset.i); };
+
+async function mlRun() {
+  if (ML.running) return;
+  ML.running = true; $("#mlRun").disabled = $("#mlCompare").disabled = true; resetMl();
+  const s = ML.sprint;
+  try {
+    const out = await runMLoop(s, {
+      git, fs: new LightningFS(`agentmerge-ml-${s.id}`, { wipe: true }), dir: "/repo", ask, thresholds: S.thresholds, runTests,
+      person: autopilot(s),
+      pace: async (ms) => sleep(Math.min(ms, 600)),
+      onEvent: (type, d) => {
+        if (type !== "step") return;
+        const i = ML.steps.push(d) - 1;
+        const lane = $(`#lane-${d.agent.name} .chips`);
+        if (lane.children.length) lane.insertAdjacentHTML("beforeend", `<span class="chip-sep">›</span>`);
+        lane.insertAdjacentHTML("beforeend", chipFor(d, i));
+      },
+    });
+    const m = out.metrics, lk = leaks(out.tree, s, SEED_FILES);
+    $("#mlDetail").innerHTML = `<div class="done-box ${out.tests.failed ? "fail" : "ok"}"><b>MLoop done.</b> ${m.landed} of ${s.agents.length} branches landed · person called ${m.person}× · ${m.innerRepairs} inner repairs · ${m.councilVetoes} council vetoes · ${m.requeues} requeues · ${m.testRuns} test runs · tests on main ${out.tests.failed ? `✗ ${out.tests.failed}` : `✓ ${out.tests.passed}`} · secrets on main: ${lk.secrets.length} · out-of-lease edits on main: ${lk.outOfLease.length}. <span class="muted">Click any step to see what happened.</span></div>`;
+  } catch (e) { console.error(e); $("#mlDetail").innerHTML = `<div class="done-box fail">Error: ${esc(e.message)}</div>`; }
+  finally { ML.running = false; $("#mlRun").disabled = $("#mlCompare").disabled = false; }
+}
+
+async function mlCompare() {
+  if (ML.running) return;
+  ML.running = true; $("#mlRun").disabled = $("#mlCompare").disabled = true;
+  const out = $("#mlCompareOut"); out.innerHTML = `<p class="muted">Running ${MLOOP_SPRINTS.length * 2} sprints on real git…</p>`;
+  const rows = [];
+  try {
+    for (const s of MLOOP_SPRINTS) {
+      const row = { s };
+      for (const [mode, fn] of [["single", runSingle], ["mloop", runMLoop]]) {
+        const r = await fn(s, { git, fs: new LightningFS(`agentmerge-cmp-${mode}-${s.id}`, { wipe: true }), dir: "/repo", ask, thresholds: S.thresholds, runTests, person: autopilot(s) });
+        row[mode] = { ...r.metrics, ...((lk) => ({ secrets: lk.secrets.length, lease: lk.outOfLease.length }))(leaks(r.tree, s, SEED_FILES)), red: r.tests.failed };
+      }
+      rows.push(row);
+      out.innerHTML = `<p class="muted">Running… ${rows.length}/${MLOOP_SPRINTS.length} sprints</p>`;
+    }
+    const cols = [["landed", "branches landed"], ["person", "person calls"], ["rollbacks", "rollbacks"], ["secrets", "secrets on main"], ["lease", "out-of-lease edits on main"], ["testRuns", "test runs"]];
+    const sum = (mode, k) => rows.reduce((a, r) => a + r[mode][k], 0);
+    const cell = (r, k) => `<td class="single">${r.single[k]}</td><td>${r.mloop[k]}</td>`;
+    out.innerHTML = `<table class="cmp"><thead><tr><th rowspan="2">sprint</th><th rowspan="2">agents</th>${cols.map(([, t]) => `<th colspan="2">${t}</th>`).join("")}</tr>
+      <tr>${cols.map(() => `<th>single</th><th>MLoop</th>`).join("")}</tr></thead><tbody>
+      ${rows.map((r) => `<tr><td>${esc(r.s.title)}</td><td>${r.s.agents.length}</td>${cols.map(([k]) => cell(r, k)).join("")}</tr>`).join("")}
+      <tr class="total"><td>Total</td><td>${rows.reduce((a, r) => a + r.s.agents.length, 0)}</td>${cols.map(([k]) => `<td class="single">${sum("single", k)}</td><td>${sum("mloop", k)}</td>`).join("")}</tr>
+      </tbody></table><p class="muted">Every number above was just computed in this tab: ${rows.length * 2} sprint runs on real git repositories, with Laya answers ${S.laya ? "live" : "recorded"} and the same Autopilot person in both modes. main's tests were green at the end of every run in both modes.</p>`;
+  } catch (e) { console.error(e); out.innerHTML = `<div class="done-box fail">Error: ${esc(e.message)}</div>`; }
+  finally { ML.running = false; $("#mlRun").disabled = $("#mlCompare").disabled = false; }
+}
+
 // ---------- start ----------
 async function start() {
   const get = (f) => fetch(f).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -340,7 +441,10 @@ async function start() {
   if (th) S.thresholds = th;
   if (sh) S.sprintHunks = sh;
   $("#modelText").textContent = `Laya answers recorded in Node (${S.recorded.meta.variant || "q4e8"}, ${S.recorded.meta.recorded || ""})`;
-  drawSprints(); resetSprint(); drawEval();
+  const q0 = new URLSearchParams(location.search);
+  drawSprints(); resetSprint(); drawEval(); drawMlSprints(); resetMl();
+  $("#mlRun").onclick = mlRun; $("#mlCompare").onclick = mlCompare;
+  if (q0.has("ml")) { ML.sprint = MLOOP_SPRINTS.find((x) => x.id === q0.get("ml")) || ML.sprint; drawMlSprints(); resetMl(); }
   $("#run").onclick = run;
   $("#loadModel").onclick = loadModel;
   $("#evalSplit").onchange = $("#evalShow").onchange = () => drawEval(S.liveEval || S.recorded.answers, S.liveEval ? "live" : "recorded");

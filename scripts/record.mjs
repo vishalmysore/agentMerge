@@ -1,7 +1,7 @@
 // Ask Laya (onnxruntime-node, CPU; the same ONNX files the page streams) about every hunk in the evaluation
 // set and every hunk the sprints produce, and save the answers to web/recorded.json. The page replays these
 // answers, marked "recorded", until you load the model and ask it live.
-//   node scripts/record.mjs [--variant q4e8] [--only eval|oracle|sprints]
+//   node scripts/record.mjs [--variant q4e8] [--only eval|oracle|sprints|mloop]
 // "oracle": run each sprint with a person deciding every conflict as the sprint's judge says, and save those
 // hunks with their labels to web/sprint-hunks.json (they join the dev split; the test split is untouched).
 // "sprints": run each sprint with the tuned gate (web/thresholds.json), as the page does.
@@ -62,6 +62,15 @@ if (only === "all" || only === "oracle") {
     console.error(`oracle ${s.id}: ${out.filter((o) => o.sprint === s.id).length} hunks, final tests ${r.tests.passed}/${r.tests.passed + r.tests.failed}`);
   }
   fs.writeFileSync(path.join(root, "web", "sprint-hunks.json"), JSON.stringify(out, null, 1));
+}
+if (only === "all" || only === "mloop") {
+  const { MLOOP_SPRINTS } = await import("../web/mloop-sprints.js");
+  const { runMLoop, runSingle } = await import("../web/mloop.js");
+  const thresholds = JSON.parse(fs.readFileSync(path.join(root, "web", "thresholds.json"), "utf8"));
+  for (const s of MLOOP_SPRINTS) for (const fn of [runSingle, runMLoop]) {
+    const r = await fn(s, { ...nodeEnv(), ask, person: autopilot(s), thresholds });
+    console.error(`${fn.name} ${s.id}: ${JSON.stringify(r.metrics)}`);
+  }
 }
 if (only === "all" || only === "sprints") {
   for (const s of SPRINTS) {

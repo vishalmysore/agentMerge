@@ -68,7 +68,7 @@ export class Repo {
     const changed = Object.fromEntries(Object.entries(after).filter(([p, t]) => before[p] !== t));
     await this.writeFiles(changed);
     const t = this.tick();
-    const oid = await this.git.commit({ ...this.g, ref: branch, message, author: sig(agentName, t), committer: sig(agentName, t) });
+    const oid = await this.git.commit({ ...this.g, ref: `refs/heads/${branch}`, message, author: sig(agentName, t), committer: sig(agentName, t) });
     return { oid, changed: Object.keys(changed), before, after };
   }
 

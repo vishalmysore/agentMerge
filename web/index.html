@@ -25,6 +25,7 @@
 
 <nav class="tabs">
   <button data-tab="sprint" class="on">Sprint</button>
+  <button data-tab="mloop">MLoop</button>
   <button data-tab="eval">Evaluate</button>
   <button data-tab="own">Your own conflict</button>
   <button data-tab="how">How it works</button>
@@ -54,6 +55,47 @@
       <div id="testsNow" class="testsnow"></div>
     </aside>
   </div>
+</section>
+
+<section id="tab-mloop" class="tab">
+  <div class="ml-head">
+    <div>
+      <h2>MLoop Engineering: loops inside loops</h2>
+      <p class="lead"><b>MLoop (multi-agent loop) engineering</b> is coordinating many agents' loops against one shared state, so that no agent's work silently breaks another's. Each agent runs its own <b>inner loop</b> on its branch. A <b>council</b> reviews the branch before it may queue. The <b>outer loop</b> lands branches on <code>main</code> through the merge gate. When the merged code fails, the failure goes back to the agent, which replays its work on the new <code>main</code> and goes round again. Every loop has a budget; when a budget runs out, or the gate meets a real disagreement, a person decides.</p>
+    </div>
+    <svg class="ml-diagram" viewBox="0 0 520 214" role="img" aria-label="Inner loop per agent, council, outer loop on main">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
+      <rect x="8" y="20" width="150" height="150" rx="14" fill="#eef4ff" stroke="#93c5fd"/>
+      <text x="83" y="14" text-anchor="middle" class="dg-t">inner loop (each agent)</text>
+      <text x="83" y="55" text-anchor="middle" class="dg">edit</text><text x="83" y="95" text-anchor="middle" class="dg">own tests</text><text x="83" y="135" text-anchor="middle" class="dg">repair from failure</text>
+      <path d="M83,62 V82" stroke="#64748b" marker-end="url(#ah)"/><path d="M83,102 V122" stroke="#64748b" marker-end="url(#ah)"/>
+      <path d="M30,135 C14,120 14,70 40,55" fill="none" stroke="#64748b" marker-end="url(#ah)"/>
+      <rect x="190" y="70" width="120" height="50" rx="10" fill="#f4f3ff" stroke="#a5b4fc"/>
+      <text x="250" y="92" text-anchor="middle" class="dg">council</text><text x="250" y="108" text-anchor="middle" class="dg-s">lease · secrets · tests</text>
+      <path d="M158,95 H186" stroke="#64748b" marker-end="url(#ah)"/>
+      <rect x="342" y="20" width="170" height="150" rx="14" fill="#ecfdf3" stroke="#86efac"/>
+      <text x="427" y="14" text-anchor="middle" class="dg-t">outer loop (main)</text>
+      <text x="427" y="55" text-anchor="middle" class="dg">merge gate</text><text x="427" y="70" text-anchor="middle" class="dg-s">git · rules · Laya · gate</text>
+      <text x="427" y="105" text-anchor="middle" class="dg">integration tests</text>
+      <text x="427" y="145" text-anchor="middle" class="dg">land, or roll back</text>
+      <path d="M427,76 V92" stroke="#64748b" marker-end="url(#ah)"/><path d="M427,112 V132" stroke="#64748b" marker-end="url(#ah)"/>
+      <path d="M310,95 H338" stroke="#64748b" marker-end="url(#ah)"/>
+      <path d="M380,170 C320,196 160,196 100,172" fill="none" stroke="#dc2626" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+      <text x="250" y="206" text-anchor="middle" class="dg-r">failure routed back: replay on the new main</text>
+      <path d="M250,70 C230,30 150,25 125,40" fill="none" stroke="#7c3aed" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+      <text x="196" y="44" text-anchor="middle" class="dg-v">veto</text>
+    </svg>
+  </div>
+  <div class="sprints" id="mlSprints"></div>
+  <div class="controls">
+    <button id="mlRun" class="primary">Run as MLoop</button>
+    <button id="mlCompare" class="ghost">Compare single loop vs MLoop on all sprints</button>
+    <span class="muted" id="mlNote">Escalations go to the Autopilot person here; decide them yourself on the Sprint tab.</span>
+  </div>
+  <div class="ml-info" id="mlInfo"></div>
+  <div id="mlLanes" class="lanes"></div>
+  <div id="mlDetail" class="ml-detail"></div>
+  <div id="mlCompareOut"></div>
 </section>
 
 <section id="tab-eval" class="tab">

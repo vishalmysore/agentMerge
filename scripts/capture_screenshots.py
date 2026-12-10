@@ -7,6 +7,7 @@ Without --live it uses the recorded Laya answers. With --live it also loads Laya
 Hugging Face, cached in C:/wspchrome/agentmerge) and asks it about a hunk that was never recorded.
 """
 import sys, time
+sys.stdout.reconfigure(encoding="utf-8")
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -17,6 +18,7 @@ BASE = opt("--base", "http://localhost:5197/")
 CHROME = opt("--chrome", "C:/Program Files/Google/Chrome/Application/chrome.exe")
 LIVE = "--live" in args or "--live-only" in args
 LIVE_ONLY = "--live-only" in args
+MLOOP_ONLY = "--mloop-only" in args
 OUT = ROOT / "docs" / "images"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -64,6 +66,34 @@ with sync_playwright() as p:
         args=["--enable-unsafe-webgpu", "--disable-background-timer-throttling", "--disable-renderer-backgrounding"])
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     page.on("pageerror", lambda e: print("PAGE ERROR:", e, flush=True))
+
+    def ml(sid):
+        page.goto(BASE + f"index.html?ml={sid}#mloop"); page.wait_for_selector("#mlRun")
+        page.click("#mlRun"); page.wait_for_selector("#mlDetail .done-box", timeout=120000); time.sleep(0.5)
+
+    def chip(text):
+        page.locator("#mlLanes .chip", has_text=text).first.click(); time.sleep(0.4)
+
+    if MLOOP_ONLY:
+        ml("broken")
+        page.evaluate("window.scrollTo(0, 0)"); time.sleep(0.3)
+        shot(page, "16-mloop-overview")
+        shot(page, "17-mloop-broken-lanes", selector="#mlLanes")
+        chip("failure routed back")
+        shot(page, "18-mloop-feedback", selector="#mlDetail")
+        chip("repair:")
+        shot(page, "19-mloop-repair", selector="#mlDetail")
+        ml("selffix")
+        shot(page, "20-mloop-selffix-lanes", selector="#mlLanes")
+        page.locator("#mlLanes .chip", has_text="tests \u2717").first.click(); time.sleep(0.4)
+        shot(page, "21-mloop-selffix-tests", selector="#mlDetail")
+        ml("council")
+        shot(page, "22-mloop-council-lanes", selector="#mlLanes")
+        chip("council veto")
+        shot(page, "23-mloop-council-veto", selector="#mlDetail")
+        page.click("#mlCompare"); page.wait_for_selector("#mlCompareOut table.cmp", timeout=300000); time.sleep(0.4)
+        shot(page, "24-mloop-compare", selector="#mlCompareOut")
+        ctx.close(); sys.exit(0)
 
     if LIVE_ONLY:
         page.goto(BASE + "index.html#own"); page.wait_for_selector("#ownGo")
