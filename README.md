@@ -27,7 +27,7 @@ The **MLoop** tab puts loops around the merge gate. Each agent runs an inner loo
 | secrets / out-of-lease edits that reached main | 1 / 1 | **0 / 0** |
 | test runs | 18 | 42 |
 
-![MLoop lanes](https://raw.githubusercontent.com/vishalmysore/agentMerge/main/docs/images/17-mloop-broken-lanes.png)
+![MLoop in action](https://raw.githubusercontent.com/vishalmysore/agentMerge/main/docs/images/mloop-hero.gif)
 
 ## What is live and what is scripted
 

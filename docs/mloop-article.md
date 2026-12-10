@@ -4,7 +4,7 @@
 
 Live demo: https://vishalmysore.github.io/agentMerge/#mloop · Code: https://github.com/vishalmysore/agentMerge
 
-![The MLoop tab: each agent's inner loop, the council, and the outer loop on main](https://raw.githubusercontent.com/vishalmysore/agentMerge/main/docs/images/16-mloop-overview.png)
+![MLoop in action: a clean merge breaks the build, the failure goes back to the agent, it repairs, replays and lands](https://raw.githubusercontent.com/vishalmysore/agentMerge/main/docs/images/mloop-hero.gif)
 
 ## The definition
 
