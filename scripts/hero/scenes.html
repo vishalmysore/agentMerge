@@ -1,0 +1,215 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MLoop illustrations</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 1280px; height: 720px; overflow: hidden; background: #fff; color: #1f2328; position: relative;
+  font-family: "Franklin Gothic Medium", "Libre Franklin", "Segoe UI", sans-serif; }
+.e { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; font-weight: 400; }
+.scene { display: none; position: absolute; inset: 0; }
+.h { position: absolute; left: 48px; top: 34px; font-size: 30px; font-weight: 700; }
+.h small { display: block; font-size: 19px; font-weight: 400; color: #5b6472; margin-top: 8px; }
+.abs { position: absolute; }
+.card { position: absolute; background: #fff; border-radius: 18px; padding: 18px 22px;
+  box-shadow: 0 10px 28px rgba(30, 40, 70, .11), 0 1px 3px rgba(30, 40, 70, .06); }
+.who { display: flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 700; }
+.who .e { font-size: 34px; }
+.task { color: #5b6472; font-size: 18px; margin-top: 6px; line-height: 1.35; }
+.mini { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 14px; border-radius: 999px;
+  background: #efeafd; color: #5b40b0; font-size: 17px; font-weight: 700; white-space: nowrap; }
+.mini.ok { background: #e3f5e8; color: #23803c; } .mini.bad { background: #fde8e8; color: #c2343c; } .mini.warn { background: #fff4dc; color: #a15c07; }
+.pill { position: absolute; display: inline-flex; align-items: center; gap: 12px; padding: 11px 24px; border-radius: 999px;
+  color: #fff; font-size: 22px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 16px rgba(30, 40, 70, .14); }
+.pill .e { font-size: 24px; }
+.purple { background: linear-gradient(#7d5fd0, #5e43b4); } .red { background: linear-gradient(#ec6262, #d0434a); }
+.green { background: linear-gradient(#42ba5e, #2c9a49); } .blue { background: linear-gradient(#3a9cc2, #2a7fa3); }
+.amber { background: linear-gradient(#f2a93b, #dc8a17); }
+.mono { font-family: Consolas, monospace; font-size: 17px; }
+.code { background: #f6f8fa; border-radius: 10px; padding: 12px 14px; font-family: Consolas, monospace; font-size: 17px; line-height: 1.55; white-space: pre; }
+.code .hl { background: #fde2e2; color: #b42318; border-radius: 4px; }
+.code .ok { background: #dff3e5; color: #1d7a36; border-radius: 4px; }
+.river { position: absolute; background: #e3f1f8;
+  clip-path: polygon(4% 0, 96% 0, 100% 12%, 95% 30%, 100% 52%, 96% 70%, 100% 88%, 97% 100%, 3% 100%, 0 86%, 5% 66%, 0 48%, 4% 28%, 0 10%); }
+.rl { position: absolute; text-align: center; color: #3b8db3; font-size: 17px; letter-spacing: 3px; font-weight: 700; }
+.stone { position: absolute; font-size: 64px; line-height: 1; }
+.slabel { position: absolute; transform: translateX(-50%); background: #fff; border-radius: 999px; padding: 6px 16px; font-size: 18px;
+  white-space: nowrap; box-shadow: 0 4px 12px rgba(30, 40, 70, .10); display: flex; gap: 8px; align-items: center; }
+svg.ov { position: absolute; inset: 0; pointer-events: none; }
+.dots { fill: none; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 0 21; }
+.big { font-size: 64px; line-height: 1; }
+.col3 { position: absolute; left: 48px; right: 48px; top: 150px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.col3 .card { position: relative; padding: 26px 26px 28px; }
+.ctitle { font-size: 24px; font-weight: 700; margin-top: 16px; }
+.ctext { font-size: 19px; color: #4b5360; margin-top: 10px; line-height: 1.45; }
+.foot { position: absolute; left: 48px; right: 48px; bottom: 34px; font-size: 20px; color: #4b5360; }
+.foot b { color: #1f2328; }
+.tint-red { background: linear-gradient(#fff, #fff5f5); } .tint-green { background: linear-gradient(#fff, #f2fbf4); }
+.tint-blue { background: linear-gradient(#f0f8fc, #dcedf6); } .tint-purple { background: linear-gradient(#fff, #f5f2ff); }
+.rv { display: flex; align-items: center; gap: 12px; padding: 10px 0; font-size: 20px; border-bottom: 1px solid #eef0f3; }
+.rv:last-child { border-bottom: 0; } .rv .e { font-size: 24px; } .rv .tag { margin-left: auto; }
+.arrow { position: absolute; font-size: 34px; color: #9aa3af; }
+</style></head>
+<body>
+
+<!-- 1. the M -->
+<section class="scene" id="define">
+  <div class="h">MLoop engineering: many agents, one shared main<small>Designing the loops that let many agents change one shared state without one agent silently breaking another's.</small></div>
+  <div class="col3" style="top:190px">
+    <div class="card tint-purple"><div class="big e">👥</div><div class="ctitle"><span style="color:#5e43b4">M</span> is for Multi-agent</div><div class="ctext">Several agents run their own loops at the same time, each on its own branch.</div></div>
+    <div class="card tint-blue"><div class="big e">🔀</div><div class="ctitle"><span style="color:#2a7fa3">M</span> is for Merge</div><div class="ctext">Their work has to be reconciled against a <b>main</b> that keeps moving under them.</div></div>
+    <div class="card tint-green"><div class="big e">🧭</div><div class="ctitle"><span style="color:#2c9a49">M</span> is for Meta</div><div class="ctext">An outer loop watches the inner loops, routes each failure back to its agent, and knows when to ask a person.</div></div>
+  </div>
+  <div class="foot">Prompt → Context → Harness → Loop → <b>MLoop</b></div>
+</section>
+
+<!-- 2. the problem -->
+<section class="scene" id="problem">
+  <div class="h">Every loop is green. main is red.</div>
+  <div class="card" style="left:48px;top:140px;width:380px">
+    <div class="who"><span class="e">👩‍💻</span>Ada</div><div class="task">renames tax() to salesTax()</div>
+    <div class="mini ok"><span class="e">🧪</span>own tests ✓</div></div>
+  <div class="card" style="left:48px;top:420px;width:380px">
+    <div class="who"><span class="e">🧑‍🔧</span>Bo</div><div class="task">adds a tax line to the receipt, calling tax(), on an older copy of main</div>
+    <div class="mini ok"><span class="e">🧪</span>own tests ✓</div></div>
+  <svg class="ov" viewBox="0 0 1280 720">
+    <path class="dots" stroke="#7c5cc4" d="M440,215 C520,215 540,330 600,350"/>
+    <path class="dots" stroke="#7c5cc4" d="M440,510 C520,510 540,400 600,380"/>
+    <path class="dots" stroke="#e0565b" d="M820,365 C860,365 870,365 900,365"/>
+  </svg>
+  <div class="pill purple" style="left:612px;top:338px"><span class="e">🔀</span>git: no conflict</div>
+  <div class="card tint-red" style="left:920px;top:250px;width:312px">
+    <div class="who"><span class="e">🌊</span>main</div>
+    <div class="mini bad"><span class="e">🧪</span>tests ✗</div>
+    <div class="mono" style="color:#c2343c;margin-top:12px">pricing.tax is not<br>a function</div></div>
+  <div class="foot">Neither loop ever saw the other's work, so neither one knows. <b>Checking each agent is not the same as checking them together.</b></div>
+</section>
+
+<!-- 3. three failure modes -->
+<section class="scene" id="three">
+  <div class="h">Three more things break once there are many loops</div>
+  <div class="col3" style="top:140px">
+    <div class="card"><div class="big e">🛑</div><div class="ctitle">It stops at the first failure</div><div class="ctext">A merge gate that rolls back a bad merge keeps main safe, then hands a person work the agent could have fixed in seconds.</div>
+      <div class="mini warn"><span class="e">🙋</span>person gets busywork</div></div>
+    <div class="card"><div class="big e">🔑</div><div class="ctitle">Its checks only run code</div><div class="ctext">An API key pasted into config.json, or an edit to a file the agent was never asked to touch, passes every test.</div>
+      <div class="mini bad"><span class="e">🧪</span>tests ✓ and still wrong</div></div>
+    <div class="card"><div class="big e">♾️</div><div class="ctitle">It has no budget</div><div class="ctext">A loop that retries forever is worse than one that gives up and says so.</div>
+      <div class="mini warn"><span class="e">⏳</span>never finishes</div></div>
+  </div>
+</section>
+
+<!-- 4. loops inside loops -->
+<section class="scene" id="loops">
+  <div class="h">Loops inside loops</div>
+  <!-- inner loop ring -->
+  <div class="abs" style="left:48px;top:110px;width:330px;text-align:center;font-size:20px;font-weight:700;color:#5e43b4">inner loop · each agent</div>
+  <svg class="ov" viewBox="0 0 1280 720">
+    <circle cx="213" cy="330" r="120" fill="#f5f2ff" stroke="#c4b5fd" stroke-width="2"/>
+    <path class="dots" stroke="#7c5cc4" d="M260,220 A120,120 0 0 1 320,390"/>
+    <path class="dots" stroke="#7c5cc4" d="M280,440 A120,120 0 0 1 120,420"/>
+    <path class="dots" stroke="#7c5cc4" d="M100,380 A120,120 0 0 1 170,215"/>
+    <path class="dots" stroke="#7c5cc4" d="M390,330 C420,330 430,330 455,330"/>
+    <path class="dots" stroke="#2a8cb0" d="M770,330 C800,330 810,330 835,330"/>
+    <path class="dots" stroke="#e0565b" d="M1040,560 C960,690 330,700 213,470"/>
+    <path class="dots" stroke="#7c5cc4" d="M600,205 C560,120 330,110 260,205" style="stroke:#a58bec"/>
+  </svg>
+  <div class="pill purple" style="left:160px;top:180px"><span class="e">✏️</span>edit</div>
+  <div class="pill purple" style="left:250px;top:370px"><span class="e">🧪</span>tests</div>
+  <div class="pill purple" style="left:40px;top:370px"><span class="e">🔧</span>repair</div>
+  <div class="abs" style="left:110px;top:470px;width:210px;text-align:center;font-size:17px;color:#5b6472">budget: 3 attempts</div>
+  <div class="abs" style="left:420px;top:90px;font-size:18px;color:#7c5cc4;font-weight:700">veto → back to the inner loop</div>
+  <!-- council -->
+  <div class="card tint-purple" style="left:465px;top:220px;width:300px">
+    <div class="who"><span class="e">🧑‍⚖️</span>council</div>
+    <div class="rv"><span class="e">📐</span>lease<span class="tag mini bad" style="margin-top:0">veto</span></div>
+    <div class="rv"><span class="e">🔑</span>secrets<span class="tag mini bad" style="margin-top:0">veto</span></div>
+    <div class="rv"><span class="e">🧪</span>tests<span class="tag mini" style="margin-top:0">advice</span></div>
+    <div class="task" style="margin-top:8px">budget: 2 rounds</div></div>
+  <!-- outer loop -->
+  <div class="river" style="left:850px;top:100px;width:380px;height:470px"></div>
+  <div class="rl" style="left:850px;width:380px;top:116px">OUTER LOOP · MAIN</div>
+  <div class="pill blue" style="left:905px;top:175px"><span class="e">🚦</span>merge gate</div>
+  <div class="abs" style="left:880px;top:235px;width:320px;text-align:center;font-size:16px;color:#3b6f86">git · rules · small model · gate</div>
+  <div class="pill blue" style="left:905px;top:290px"><span class="e">🧪</span>integration tests</div>
+  <div class="pill green" style="left:905px;top:375px"><span class="e">✅</span>land</div>
+  <div class="pill red" style="left:1052px;top:375px"><span class="e">↩</span>roll back</div>
+  <div class="abs" style="left:880px;top:450px;width:320px;text-align:center;font-size:17px;color:#3b6f86">budget: 2 requeues</div>
+  <div class="abs" style="left:380px;top:672px;font-size:20px;color:#c2343c;font-weight:700">failure routed back to its agent → replay on the new main</div>
+  <div class="pill amber" style="left:1010px;top:600px"><span class="e">🙋</span>person</div>
+  <div class="abs" style="left:930px;top:660px;width:300px;text-align:right;font-size:16px;color:#8a5a0c">budget out, or a real disagreement</div>
+</section>
+
+<!-- 5. inner loop catches it -->
+<section class="scene" id="selffix">
+  <div class="h">The inner loop catches the bug before main sees it</div>
+  <div class="card" style="left:48px;top:130px;width:1184px;height:160px"></div>
+  <div class="card" style="left:48px;top:380px;width:1184px;height:160px"></div>
+  <div class="abs" style="left:76px;top:152px;width:250px"><div class="who"><span class="e">👩‍💻</span>Ada</div><div class="task">adds amountToFreeShipping()</div></div>
+  <div class="abs" style="left:76px;top:402px;width:250px"><div class="who"><span class="e">🧑‍🔧</span>Bo</div><div class="task">shows negative amounts as -$1.23</div></div>
+  <div class="card tint-red" style="left:330px;top:160px;width:300px"><div class="mini bad" style="margin-top:0"><span class="e">🧪</span>own tests ✗</div><div class="mono" style="color:#c2343c;margin-top:10px">expected 0, got -1000</div></div>
+  <div class="card tint-red" style="left:330px;top:410px;width:300px"><div class="mini bad" style="margin-top:0"><span class="e">🧪</span>own tests ✗</div><div class="mono" style="color:#c2343c;margin-top:10px">got "-$-1.23"</div></div>
+  <div class="card tint-purple" style="left:680px;top:160px;width:270px"><div class="mini fix" style="margin-top:0;background:linear-gradient(#7d5fd0,#5e43b4);color:#fff"><span class="e">🔧</span>repair</div><div class="mono" style="margin-top:10px">Math.max(0, …)</div></div>
+  <div class="card tint-purple" style="left:680px;top:410px;width:270px"><div class="mini" style="margin-top:0;background:linear-gradient(#7d5fd0,#5e43b4);color:#fff"><span class="e">🔧</span>repair</div><div class="mono" style="margin-top:10px">Math.abs(cents)</div></div>
+  <div class="pill green" style="left:1000px;top:200px"><span class="e">🧪</span>✓ · lands</div>
+  <div class="pill green" style="left:1000px;top:450px"><span class="e">🧪</span>✓ · lands</div>
+  <svg class="ov" viewBox="0 0 1280 720">
+    <path class="dots" stroke="#e0565b" d="M640,230 C650,230 660,230 672,230"/><path class="dots" stroke="#7c5cc4" d="M960,230 C970,230 980,230 992,230"/>
+    <path class="dots" stroke="#e0565b" d="M640,480 C650,480 660,480 672,480"/><path class="dots" stroke="#7c5cc4" d="M960,480 C970,480 980,480 992,480"/>
+  </svg>
+  <div class="foot"><b>MLoop:</b> 2 repairs on the branch, 0 rollbacks on main, 0 calls to a person. &nbsp;<span style="color:#8a9099"><b style="color:#8a9099">Single loop:</b> both bugs reach main, both are rolled back, both go to a person.</span></div>
+</section>
+
+<!-- 6. council -->
+<section class="scene" id="council">
+  <div class="h">The council checks what tests can't</div>
+  <div class="abs" style="left:48px;top:118px"><div class="who"><span class="e">🧑‍🔧</span>Bo · add payment settings · lease: config.json, CHANGELOG.md</div></div>
+  <div class="card" style="left:48px;top:170px;width:400px;padding:14px"><div class="code" style="font-size:14.5px">{
+  "paymentProvider": "example-pay",
+  <span class="hl">"apiKey": "PLACEHOLDER-NOT-A-REAL-KEY"</span>
+}</div><div class="mini ok"><span class="e">🧪</span>every test passes</div></div>
+  <div class="card tint-purple" style="left:500px;top:170px;width:300px">
+    <div class="who" style="font-size:20px"><span class="e" style="font-size:28px">🧑‍⚖️</span>council</div>
+    <div class="rv"><span class="e">📐</span>lease<span class="tag mini ok" style="margin-top:0">ok</span></div>
+    <div class="rv"><span class="e">🔑</span>secrets<span class="tag mini bad" style="margin-top:0">veto</span></div>
+    <div class="rv"><span class="e">🧪</span>tests<span class="tag mini ok" style="margin-top:0">ok</span></div></div>
+  <div class="card tint-green" style="left:850px;top:170px;width:382px;padding:14px"><div class="mini" style="margin-top:0;background:linear-gradient(#7d5fd0,#5e43b4);color:#fff"><span class="e">🔧</span>repair from the veto</div><div class="code" style="margin-top:10px;background:transparent">  <span class="ok">"apiKeyEnv": "PAYMENT_API_KEY"</span></div><div class="mini ok"><span class="e">✅</span>lands, no key on main</div></div>
+  <div class="abs" style="left:48px;top:430px"><div class="who"><span class="e">👨‍🔬</span>Dee · a changelog line · lease: CHANGELOG.md</div></div>
+  <div class="card" style="left:48px;top:482px;width:400px"><div class="task" style="margin-top:0;color:#1f2328">also "tidies" a comment in</div><div class="mono" style="color:#b42318;margin-top:6px">src/pricing.js</div><div class="mini ok"><span class="e">🧪</span>every test passes</div></div>
+  <div class="card tint-purple" style="left:500px;top:482px;width:300px">
+    <div class="rv" style="padding-top:0"><span class="e">📐</span>lease<span class="tag mini bad" style="margin-top:0">veto</span></div>
+    <div class="task" style="margin-top:8px">src/pricing.js is outside the lease</div></div>
+  <div class="card tint-green" style="left:850px;top:482px;width:382px"><div class="mini" style="margin-top:0;background:linear-gradient(#7d5fd0,#5e43b4);color:#fff"><span class="e">🔧</span>repair: undo that edit</div><div class="mini ok" style="display:flex;width:max-content"><span class="e">✅</span>lands, inside its lease</div></div>
+  <svg class="ov" viewBox="0 0 1280 720">
+    <path class="dots" stroke="#7c5cc4" d="M455,260 C470,260 480,260 492,260"/><path class="dots" stroke="#7c5cc4" d="M808,260 C820,260 830,260 842,260"/>
+    <path class="dots" stroke="#7c5cc4" d="M455,560 C470,560 480,560 492,560"/><path class="dots" stroke="#7c5cc4" d="M808,560 C820,560 830,560 842,560"/>
+  </svg>
+</section>
+
+<!-- 7. where a person decides -->
+<section class="scene" id="person">
+  <div class="h">A person still decides the real disagreements</div>
+  <div class="card" style="left:48px;top:140px;width:340px"><div class="who"><span class="e">👩‍💻</span>Ada</div><div class="task">"the new state rate"</div><div class="mono" style="margin-top:10px;font-size:20px">TAX_RATE = <b>0.0825</b></div></div>
+  <div class="card" style="left:48px;top:330px;width:340px"><div class="who"><span class="e">🧑‍🔧</span>Bo</div><div class="task">"what finance asked for"</div><div class="mono" style="margin-top:10px;font-size:20px">TAX_RATE = <b>0.085</b></div></div>
+  <svg class="ov" viewBox="0 0 1280 720">
+    <path class="dots" stroke="#7c5cc4" d="M400,215 C470,215 470,320 520,330"/><path class="dots" stroke="#7c5cc4" d="M400,405 C470,405 470,350 520,345"/>
+    <path class="dots" stroke="#dc8a17" d="M770,340 C800,340 810,340 830,340"/>
+  </svg>
+  <div class="pill blue" style="left:530px;top:315px"><span class="e">🚦</span>merge gate</div>
+  <div class="abs" style="left:520px;top:378px;width:260px;text-align:center;font-size:17px;color:#3b6f86">same line, two different numbers: no rule or loop can pick</div>
+  <div class="card tint-blue" style="left:840px;top:250px;width:392px;background:linear-gradient(#fffaf0,#fff1d6)"><div class="who"><span class="e">🙋</span>a person picks</div><div class="task">No amount of retrying makes this an agent's call. MLoop sends it straight to a person.</div></div>
+  <div class="foot">The two calls left for a person in all seven sprints: <b>this tax rate</b>, and <b>a JSON comma</b> between two new config settings. <b>MLoop removes busywork, not judgement.</b></div>
+</section>
+
+<!-- 8. where useful -->
+<section class="scene" id="useful">
+  <div class="h">Where MLoop helps</div>
+  <div class="col3" style="top:140px">
+    <div class="card tint-purple"><div class="big e">🤖</div><div class="ctitle">Background agent fleets</div><div class="ctext">Agents fixing lint, bumping dependencies, writing tests or migrating APIs, all pushing to one repository. Most of their collisions are mechanical.</div></div>
+    <div class="card tint-blue"><div class="big e">🗂️</div><div class="ctitle">Any shared state, not just git</div><div class="ctext">A shared config, a schema, a knowledge base, a document several agents edit. Same shape: verify, review, reconcile, route back.</div></div>
+    <div class="card tint-green"><div class="big e">🙋</div><div class="ctitle">Knowing where a person belongs</div><div class="ctext">Budgets, plus "a real disagreement always goes to a person", make that a design decision instead of an accident.</div></div>
+  </div>
+</section>
+
+<script>
+const s = new URLSearchParams(location.search).get("s") || "define";
+document.getElementById(s).style.display = "block";
+</script>
+</body></html>
