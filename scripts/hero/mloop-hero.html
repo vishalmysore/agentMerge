@@ -1,0 +1,158 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MLoop hero</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 1280px; height: 720px; overflow: hidden; background: #fff; color: #1f2328;
+  font-family: "Franklin Gothic Medium", "Libre Franklin", "Segoe UI", sans-serif; position: relative; }
+.e { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.scene { position: absolute; inset: 0; }
+.h { position: absolute; left: 48px; top: 34px; font-size: 30px; font-weight: 700; }
+.river { position: absolute; left: 470px; top: 92px; width: 260px; height: 628px; background: #e3f1f8;
+  clip-path: polygon(4% 0, 96% 0, 100% 12%, 95% 30%, 100% 52%, 96% 70%, 100% 88%, 97% 100%, 3% 100%, 0 86%, 5% 66%, 0 48%, 4% 28%, 0 10%); }
+.river-label { position: absolute; left: 470px; width: 260px; top: 100px; text-align: center; color: #3b8db3; font-size: 18px; letter-spacing: 3px; }
+.card { position: absolute; background: #fff; border-radius: 18px; padding: 18px 22px;
+  box-shadow: 0 10px 28px rgba(30, 40, 70, .11), 0 1px 3px rgba(30, 40, 70, .06); }
+.agent { left: 48px; width: 362px; }
+.who { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; }
+.who .e { font-size: 34px; }
+.task { color: #5b6472; font-size: 19px; margin: 6px 0 0 2px; }
+.mini { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 14px; border-radius: 999px;
+  background: #efeafd; color: #5b40b0; font-size: 17px; }
+.mini.fix { background: linear-gradient(#7d5fd0, #5e43b4); color: #fff; }
+.pill { position: absolute; display: inline-flex; align-items: center; gap: 12px; padding: 11px 24px; border-radius: 999px;
+  color: #fff; font-size: 22px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 16px rgba(30, 40, 70, .14); }
+.pill .e { font-size: 24px; }
+.red { background: linear-gradient(#ec6262, #d0434a); }
+.green { background: linear-gradient(#42ba5e, #2c9a49); }
+.sub { position: absolute; font-size: 19px; }
+.mono { font-family: Consolas, monospace; font-size: 17px; color: #c2343c; }
+.stone { position: absolute; left: 556px; font-size: 72px; line-height: 1; }
+.slabel { position: absolute; left: 600px; transform: translateX(-50%); background: #fff; border-radius: 999px; padding: 7px 18px;
+  font-size: 19px; white-space: nowrap; box-shadow: 0 4px 12px rgba(30, 40, 70, .10); display: flex; gap: 8px; align-items: center; }
+svg.paths { position: absolute; inset: 0; pointer-events: none; }
+/* stats scene */
+.blabel { position: absolute; left: 640px; color: #5b6472; font-size: 19px; }
+.bar { position: absolute; left: 640px; height: 26px; border-radius: 999px; }
+.bar.s { background: #8a9099; } .bar.m { background: #2a8cb0; }
+.bval { position: absolute; font-size: 22px; font-weight: 700; }
+.legend { display: flex; align-items: center; gap: 10px; font-size: 19px; color: #3d4450; margin-top: 10px; }
+.legend i { width: 34px; height: 14px; border-radius: 999px; display: inline-block; }
+.final { left: 48px; top: 470px; width: 520px; background: linear-gradient(#f0f8fc, #dcedf6); display: flex; gap: 18px; align-items: center; }
+</style></head>
+<body>
+
+<!-- ============ scene 1: the story ============ -->
+<div class="scene" data-sf="0" data-su="50">
+  <div class="h" data-f="0" data-u="1">Two agents, one repository, one <span style="color:#2a8cb0">main</span></div>
+  <div class="h" data-f="1" data-u="2">Each agent loops until its own tests pass</div>
+  <div class="h" data-f="2" data-u="22">Ada lands. Bo merges cleanly&hellip; and the build breaks</div>
+  <div class="h" data-f="22" data-u="32">The outer loop sends the failure back to Bo</div>
+  <div class="h" data-f="32" data-u="50">Bo replays on the new main and lands</div>
+
+  <div class="river" data-f="0"></div>
+  <svg class="paths" viewBox="0 0 1280 720" data-f="0">
+    <g fill="none" stroke="#b5dbea" stroke-width="3" stroke-linecap="round">
+      <path d="M492,160 q22,-9 44,0 t44,0"/><path d="M630,230 q22,-9 44,0 t44,0"/><path d="M500,390 q22,-9 44,0 t44,0"/>
+      <path d="M640,560 q22,-9 44,0 t44,0"/><path d="M505,650 q22,-9 44,0 t44,0"/><path d="M645,395 q20,-8 40,0"/>
+    </g>
+  </svg>
+  <div class="river-label" data-f="0">MAIN</div>
+
+  <div class="stone e" style="top:132px" data-f="0">🪨</div>
+  <div class="slabel" style="top:210px" data-f="0"><span class="e">🌱</span>seed</div>
+  <div class="stone e" style="top:282px" data-f="10">🪨</div>
+  <div class="slabel" style="top:360px" data-f="10"><span class="e">👩‍💻</span>Ada: salesTax()</div>
+  <div class="stone e" style="top:432px" data-f="19" data-dim="21,41">🪨</div>
+  <div class="slabel" style="top:510px" data-f="19" data-u="21"><span class="e">🧑‍🔧</span>Bo: receipt tax line</div>
+  <div class="slabel" style="top:510px;color:#c2343c" data-f="21" data-u="41">↩ rolled back</div>
+  <div class="slabel" style="top:510px" data-f="41"><span class="e">🧑‍🔧</span>Bo: salesTax() ✓</div>
+
+  <div class="card agent" style="top:150px" data-f="0">
+    <div class="who"><span class="e">👩‍💻</span>Ada</div>
+    <div class="task">renames tax() to salesTax()</div>
+    <div class="mini" data-f="1"><span class="e">🔁</span>edit → tests ✓</div>
+  </div>
+  <div class="card agent" style="top:410px" data-f="0">
+    <div class="who"><span class="e">🧑‍🔧</span>Bo</div>
+    <div class="task">adds a tax line to the receipt, calling tax()</div>
+    <div class="mini" data-f="1"><span class="e">🔁</span>edit → tests ✓</div>
+    <div><div class="mini fix" data-f="31"><span class="e">🔧</span>repair: call salesTax()</div></div>
+  </div>
+
+  <svg class="paths" viewBox="0 0 1280 720" id="dots">
+    <path class="dots" data-f0="2" data-f1="9" fill="none" stroke="none" data-c="#7c5cc4" d="M412,212 C460,160 520,250 560,318"/>
+    <path class="dots" data-f0="11" data-f1="18" data-u="32" fill="none" stroke="none" data-c="#7c5cc4" d="M412,470 C470,430 520,440 560,468"/>
+    <path class="dots" data-f0="23" data-f1="30" data-u="41" fill="none" stroke="none" data-c="#e0565b" d="M900,540 C880,690 520,710 330,628"/>
+    <path class="dots" data-f0="33" data-f1="40" fill="none" stroke="none" data-c="#2c9a49" d="M412,520 C470,470 515,445 560,458"/>
+  </svg>
+
+  <div class="pill red" style="left:790px;top:440px" data-f="20" data-u="41"><span class="e">🧪</span>tests ✗ on the merged main</div>
+  <div class="sub mono" style="left:806px;top:500px" data-f="20" data-u="41">pricing.tax is not a function</div>
+  <div class="pill green" style="left:790px;top:440px" data-f="41"><span class="e">🧪</span>tests ✓ on main</div>
+
+  <div class="pill green" style="left:800px;top:240px" data-f="42"><span class="e">🎉</span>2 of 2 landed</div>
+  <div class="sub" style="left:830px;top:300px;color:#2c9a49" data-f="42">no person needed</div>
+</div>
+
+<!-- ============ scene 2: the numbers ============ -->
+<div class="scene" data-sf="50" data-su="999">
+  <div class="h">Seven sprints, 18 agent branches, run both ways</div>
+  <div style="position:absolute;left:48px;top:150px;width:520px">
+    <div class="e" style="font-size:64px;letter-spacing:6px">👩‍💻🧑‍🔧👨‍🔬👩‍🚀</div>
+    <div style="font-size:21px;color:#3d4450;margin-top:14px;line-height:1.45">Same agents, same repository, same person answering what needs a person.</div>
+    <div class="legend" style="margin-top:22px"><i style="background:#8a9099"></i>single loop: merge gate only</div>
+    <div class="legend"><i style="background:#2a8cb0"></i>MLoop: inner loops · council · outer loop</div>
+  </div>
+  <div class="card final" data-f="59">
+    <span class="e" style="font-size:52px">🔁</span>
+    <div style="flex:1"><div style="font-size:24px;font-weight:700;color:#1d6787">MLoop Engineering</div>
+      <div style="font-size:18px;color:#5b6472;margin-top:4px">vishalmysore.github.io/agentMerge</div></div>
+    <span class="e" style="font-size:40px">✅</span>
+  </div>
+  <div id="bars"></div>
+</div>
+
+<script>
+const METRICS = [
+  ["branches landed", 15, 18],
+  ["times a person was needed", 5, 2],
+  ["secrets & out-of-lease edits on main", 2, 0],
+  ["test runs (the cost)", 18, 42],
+];
+const bars = document.getElementById("bars");
+METRICS.forEach(([label, s, m], i) => {
+  const top = 112 + i * 148, max = Math.max(s, m), W = 470;
+  const ws = Math.max(8, W * s / max), wm = Math.max(8, W * m / max);
+  bars.insertAdjacentHTML("beforeend", `
+    <div class="blabel" style="top:${top}px">${label}</div>
+    <div class="bar s" style="top:${top + 34}px" data-bar="51,58" data-w="${ws}"></div><div class="bval" style="top:${top + 32}px;left:${652 + ws}px;color:#8a9099">${s}</div>
+    <div class="bar m" style="top:${top + 70}px" data-bar="51,58" data-w="${wm}"></div><div class="bval" style="top:${top + 68}px;left:${652 + wm}px;color:#2a8cb0">${m}</div>`);
+});
+const NS = "http://www.w3.org/2000/svg";
+document.querySelectorAll("path.dots").forEach((p) => {
+  const L = p.getTotalLength(), n = Math.floor(L / 21) + 1;
+  p.__dots = [];
+  for (let i = 0; i < n; i++) {
+    const pt = p.getPointAtLength((i * L) / (n - 1)), c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); c.setAttribute("r", 5.5); c.setAttribute("fill", p.dataset.c);
+    p.parentNode.appendChild(c); p.__dots.push(c);
+  }
+});
+const inRange = (f, a, u) => f >= a && f < (u === undefined ? 1e9 : +u);
+window.setF = (f) => {
+  document.querySelectorAll("[data-sf]").forEach((e) => e.style.display = inRange(f, +e.dataset.sf, e.dataset.su) ? "block" : "none");
+  document.querySelectorAll("[data-f]").forEach((e) => e.style.visibility = inRange(f, +e.dataset.f, e.dataset.u) ? "" : "hidden");
+  document.querySelectorAll("[data-dim]").forEach((e) => { const [a, b] = e.dataset.dim.split(",").map(Number); e.style.opacity = f >= a && f < b ? 0.22 : 1; });
+  document.querySelectorAll("path.dots").forEach((p) => {
+    const a = +p.dataset.f0, b = +p.dataset.f1;
+    const k = inRange(f, a, p.dataset.u) ? Math.min(1, (f - a + 1) / (b - a + 1)) : 0;
+    p.__dots.forEach((c, i) => c.style.visibility = i < Math.round(k * p.__dots.length) ? "" : "hidden");
+  });
+  document.querySelectorAll("[data-bar]").forEach((e) => {
+    const [a, b] = e.dataset.bar.split(",").map(Number), k = Math.max(0, Math.min(1, (f - a + 1) / (b - a + 1)));
+    e.style.width = k * e.dataset.w + "px"; e.nextElementSibling.style.visibility = k >= 1 ? "" : "hidden";
+  });
+};
+setF(+(new URLSearchParams(location.search).get("f") || 0));
+</script>
+</body></html>

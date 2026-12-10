@@ -4,7 +4,7 @@
 
 Live demo: https://vishalmysore.github.io/agentMerge/#mloop · Code: https://github.com/vishalmysore/agentMerge
 
-![MLoop in action: a clean merge breaks the build, the failure goes back to the agent, it repairs, replays and lands](https://raw.githubusercontent.com/vishalmysore/agentMerge/main/docs/images/mloop-hero.gif)
+![MLoop: a clean merge breaks the build, the failure goes back to the agent, which repairs, replays and lands](https://raw.githubusercontent.com/vishalmysore/agentMerge/main/docs/images/mloop-hero.gif)
 
 ## The definition
 
@@ -43,6 +43,8 @@ Every loop has a budget: three inner attempts, two council rounds, two requeues.
 ## What the demo does
 
 Everything runs in one browser tab on a real git repository (isomorphic-git on IndexedDB). It holds a tiny pricing library with its own tests. The agents' edits and their repairs are scripted, so every run is the same and can be checked. What is not scripted is **which repair runs, and whether any runs**. Each repair has a trigger, and it fires only if the actual failure text matches: from the agent's own tests, the council, or the integration tests after a merge. If nothing matches, the agent has nothing to offer and the branch goes to a person.
+
+![A real MLoop run, recorded in the browser](https://raw.githubusercontent.com/vishalmysore/agentMerge/main/docs/images/mloop-run.gif)
 
 Each agent gets a lane. Every chip is a step that really happened. Click one to see the test output, the council's reviews, the merge with its conflict hunks, or the failure text the agent received.
 
